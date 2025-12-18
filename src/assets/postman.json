@@ -1,0 +1,553 @@
+{
+	"info": {
+		"_postman_id": "a822d6af-702e-41e2-ad3a-2d990d6ffdb1",
+		"name": "DEMO - Query CDP.CN",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "14420632",
+		"_collection_link": "https://cloudy-trinity-664548.postman.co/workspace/HKJC-SP30-DEV~7b2361f1-7577-4e06-8ffb-c623d0b48b91/collection/14420632-a822d6af-702e-41e2-ad3a-2d990d6ffdb1?action=share&source=collection_link&creator=14420632"
+	},
+	"item": [
+		{
+			"name": "Authorization",
+			"item": [
+				{
+					"name": "Profile",
+					"item": [
+						{
+							"name": "Query Tags on a Profile Entity Copy",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "corporationId",
+										"value": "{{corporationId}}",
+										"type": "text"
+									},
+									{
+										"key": "timestamp",
+										"value": "{{timestamp}}",
+										"type": "text"
+									},
+									{
+										"key": "sign",
+										"value": "{{sign}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"entityKey\": \"contact_profile\",\r\n  \"keyIdList\": [\"e2136ihj01h66i5481k379fh255hi37\"],\r\n  \"withTags\": true\r\n} ",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "https://{{apiDomain}}/cdp-entity/open/dataDetail?bizId={{bizId}}",
+									"protocol": "https",
+									"host": [
+										"{{apiDomain}}"
+									],
+									"path": [
+										"cdp-entity",
+										"open",
+										"dataDetail"
+									],
+									"query": [
+										{
+											"key": "bizId",
+											"value": "{{bizId}}"
+										}
+									]
+								}
+							},
+							"response": [
+								{
+									"name": "01 Query Existing Profile with Tag",
+									"originalRequest": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "corporationId",
+												"value": "{{corporationId}}",
+												"type": "text"
+											},
+											{
+												"key": "timestamp",
+												"value": "{{timestamp}}",
+												"type": "text"
+											},
+											{
+												"key": "sign",
+												"value": "{{sign}}",
+												"type": "text"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\r\n  \"entityKey\": \"contact_profile\",\r\n  \"keyIdList\": [\"e2136ihj01h66i5481k379fh255hi37\"],\r\n  \"withTags\": true\r\n} ",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "https://{{apiDomain}}/cdp-entity/open/dataDetail?bizId={{bizId}}",
+											"protocol": "https",
+											"host": [
+												"{{apiDomain}}"
+											],
+											"path": [
+												"cdp-entity",
+												"open",
+												"dataDetail"
+											],
+											"query": [
+												{
+													"key": "bizId",
+													"value": "{{bizId}}"
+												}
+											]
+										}
+									},
+									"_postman_previewlanguage": null,
+									"header": null,
+									"cookie": [],
+									"body": null
+								},
+								{
+									"name": "02 Query Existing Profile without Tag",
+									"originalRequest": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "corporationId",
+												"value": "{{corporationId}}",
+												"type": "text"
+											},
+											{
+												"key": "timestamp",
+												"value": "{{timestamp}}",
+												"type": "text"
+											},
+											{
+												"key": "sign",
+												"value": "{{sign}}",
+												"type": "text"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\r\n  \"entityKey\": \"contact_profile\",\r\n  \"keyIdList\": [\"f3247jik12i77j6592l480gi366ij48\"],\r\n  \"withTags\": true\r\n} ",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "https://{{apiDomain}}/cdp-entity/open/dataDetail?bizId={{bizId}}",
+											"protocol": "https",
+											"host": [
+												"{{apiDomain}}"
+											],
+											"path": [
+												"cdp-entity",
+												"open",
+												"dataDetail"
+											],
+											"query": [
+												{
+													"key": "bizId",
+													"value": "{{bizId}}"
+												}
+											]
+										}
+									},
+									"_postman_previewlanguage": null,
+									"header": null,
+									"cookie": [],
+									"body": null
+								},
+								{
+									"name": "03 Query Non-existing Profile",
+									"originalRequest": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "corporationId",
+												"value": "{{corporationId}}",
+												"type": "text"
+											},
+											{
+												"key": "timestamp",
+												"value": "{{timestamp}}",
+												"type": "text"
+											},
+											{
+												"key": "sign",
+												"value": "{{sign}}",
+												"type": "text"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\r\n  \"entityKey\": \"contact_profile\",\r\n  \"keyIdList\": [\"123\"],\r\n  \"withTags\": true\r\n} ",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "https://{{apiDomain}}/cdp-entity/open/dataDetail?bizId={{bizId}}",
+											"protocol": "https",
+											"host": [
+												"{{apiDomain}}"
+											],
+											"path": [
+												"cdp-entity",
+												"open",
+												"dataDetail"
+											],
+											"query": [
+												{
+													"key": "bizId",
+													"value": "{{bizId}}"
+												}
+											]
+										}
+									},
+									"_postman_previewlanguage": null,
+									"header": null,
+									"cookie": [],
+									"body": null
+								}
+							]
+						},
+						{
+							"name": "Query ETICBookingHdr Custom Entity Copy",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "corporationId",
+										"value": "{{corporationId}}",
+										"type": "text"
+									},
+									{
+										"key": "timestamp",
+										"value": "{{timestamp}}",
+										"type": "text"
+									},
+									{
+										"key": "sign",
+										"value": "{{sign}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"pageNum\": 1,\r\n    \"pageSize\": 1,\r\n    \"queryCriteria\": {\r\n        \"entityKey\": \"ETICBookingHdr\",\r\n        \"filter\": [\r\n            {\r\n                \"property\": \"MembershipNo\",\r\n                \"operation\": \"EQUAL\",\r\n                \"value\": \"AA_123456_02\"\r\n            }\r\n        ]\r\n    }\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "https://{{apiDomain}}/cdp-entity/open/dataList?bizId={{bizId}}",
+									"protocol": "https",
+									"host": [
+										"{{apiDomain}}"
+									],
+									"path": [
+										"cdp-entity",
+										"open",
+										"dataList"
+									],
+									"query": [
+										{
+											"key": "bizId",
+											"value": "{{bizId}}"
+										}
+									]
+								}
+							},
+							"response": [
+								{
+									"name": "01 - Query Single ETICBookingHdr Custom Entity",
+									"originalRequest": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "corporationId",
+												"value": "{{corporationId}}",
+												"type": "text"
+											},
+											{
+												"key": "timestamp",
+												"value": "{{timestamp}}",
+												"type": "text"
+											},
+											{
+												"key": "sign",
+												"value": "{{sign}}",
+												"type": "text"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\r\n    \"pageNum\": 1,\r\n    \"pageSize\": 1,\r\n    \"queryCriteria\": {\r\n        \"entityKey\": \"ETICBookingHdr\",\r\n        \"filter\": [\r\n            {\r\n                \"property\": \"MembershipNo\",\r\n                \"operation\": \"EQUAL\",\r\n                \"value\": \"AA_123456_02\"\r\n            }\r\n        ]\r\n    }\r\n}",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "https://{{apiDomain}}/cdp-entity/open/dataList?bizId={{bizId}}",
+											"protocol": "https",
+											"host": [
+												"{{apiDomain}}"
+											],
+											"path": [
+												"cdp-entity",
+												"open",
+												"dataList"
+											],
+											"query": [
+												{
+													"key": "bizId",
+													"value": "{{bizId}}"
+												}
+											]
+										}
+									},
+									"_postman_previewlanguage": null,
+									"header": null,
+									"cookie": [],
+									"body": null
+								},
+								{
+									"name": "02 - Query Multiple ETICBookingHeader Custom Entity",
+									"originalRequest": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "corporationId",
+												"value": "{{corporationId}}",
+												"type": "text"
+											},
+											{
+												"key": "timestamp",
+												"value": "{{timestamp}}",
+												"type": "text"
+											},
+											{
+												"key": "sign",
+												"value": "{{sign}}",
+												"type": "text"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\r\n    \"pageNum\": 1,\r\n    \"pageSize\": 5,\r\n    \"queryCriteria\": {\r\n        \"entityKey\": \"ETICBookingHdr\",\r\n        \"filter\": [\r\n            {\r\n                \"property\": \"MembershipNo\",\r\n                \"operation\": \"EQUAL\",\r\n                \"value\": \"AA_123456_02\"\r\n            }\r\n        ]\r\n    }\r\n}",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "https://{{apiDomain}}/cdp-entity/open/dataList?bizId={{bizId}}",
+											"protocol": "https",
+											"host": [
+												"{{apiDomain}}"
+											],
+											"path": [
+												"cdp-entity",
+												"open",
+												"dataList"
+											],
+											"query": [
+												{
+													"key": "bizId",
+													"value": "{{bizId}}"
+												}
+											]
+										}
+									},
+									"_postman_previewlanguage": null,
+									"header": null,
+									"cookie": [],
+									"body": null
+								},
+								{
+									"name": "03 - Query Non-existent Membership Account Number",
+									"originalRequest": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "corporationId",
+												"value": "{{corporationId}}",
+												"type": "text"
+											},
+											{
+												"key": "timestamp",
+												"value": "{{timestamp}}",
+												"type": "text"
+											},
+											{
+												"key": "sign",
+												"value": "{{sign}}",
+												"type": "text"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\r\n    \"pageNum\": 1,\r\n    \"pageSize\": 1,\r\n    \"queryCriteria\": {\r\n        \"entityKey\": \"ETICBookingHdr\",\r\n        \"filter\": [\r\n            {\r\n                \"property\": \"MembershipNo\",\r\n                \"operation\": \"EQUAL\",\r\n                \"value\": \"AA_123456_02\"\r\n            }\r\n        ]\r\n    }\r\n}",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "https://{{apiDomain}}/cdp-entity/open/dataList?bizId={{bizId}}",
+											"protocol": "https",
+											"host": [
+												"{{apiDomain}}"
+											],
+											"path": [
+												"cdp-entity",
+												"open",
+												"dataList"
+											],
+											"query": [
+												{
+													"key": "bizId",
+													"value": "{{bizId}}"
+												}
+											]
+										}
+									},
+									"_postman_previewlanguage": null,
+									"header": null,
+									"cookie": [],
+									"body": null
+								}
+							]
+						}
+					]
+				}
+			],
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {},
+						"exec": [
+							"var now = new Date();",
+							"var timestamp = (now.getTime()/1000).toFixed();",
+							"pm.environment.set(\"timestamp\", timestamp);",
+							"",
+							"const corporationId = pm.environment.get(\"corporationId\");",
+							"console.log(corporationId);",
+							"const secretKey = pm.environment.get(\"secretKey\");",
+							"",
+							"",
+							"var signingContent = corporationId + timestamp;",
+							"",
+							"var sign = CryptoJS.HmacSHA256(signingContent, secretKey).toString(CryptoJS.enc.Base64);",
+							"",
+							"pm.environment.set(\"sign\", sign);"
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {},
+						"exec": [
+							""
+						]
+					}
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					"// HKJC",
+					"const appKey = \"0SERVE06Q1V9SPMR08\";",
+					"const corporationId = \"100720251103181645009601\";",
+					"const bizId = \"100820251103183902001048\";",
+					"const secretKey = \"b335df19-ba13-4d32-a5a0-41a506089fbe\";",
+					"const apiDomain = \"tmac.qidian.qq.com/api/gateway/v1\";",
+					"const reportDomain = \"report.tmac.qidian.qq.com\";",
+					"",
+					"pm.environment.set(\"appKey\", appKey);",
+					"pm.environment.set(\"corporationId\", corporationId);",
+					"pm.environment.set(\"bizId\", bizId);",
+					"pm.environment.set(\"secretKey\", secretKey);",
+					"pm.environment.set(\"apiDomain\", apiDomain);",
+					"pm.environment.set(\"reportDomain\", reportDomain);",
+					"",
+					"// console.log(pm.get(\"apiDomain\"));",
+					"",
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "corporationId",
+			"value": "100720240508111713000651"
+		},
+		{
+			"key": "bizId",
+			"value": "100820250618163509000746"
+		},
+		{
+			"key": "apiDomain",
+			"value": "tmac.qidian.qq.com/api/gateway/v1"
+		},
+		{
+			"key": "reportDomain",
+			"value": "report1.tmac.qidian.qq.com"
+		},
+		{
+			"key": "secretKey",
+			"value": "9076eb98-46f1-46b1-98ad-93fe7471674e"
+		},
+		{
+			"key": "appKey",
+			"value": "0SERVE06OKD53ON0WO"
+		}
+	]
+}
