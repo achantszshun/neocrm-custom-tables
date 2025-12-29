@@ -8,7 +8,6 @@ import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 
 const pathSrc = resolve(__dirname, "src")
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [
     vue(),
@@ -28,17 +27,45 @@ export default defineConfig({
     }
   },
   base: "./",
+  server: {
+    port: 5173, 
+    proxy: {
+      '/api/neocrm': {
+        target: 'https://crm-sandbox.xiaoshouyi.com',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/neocrm/, ''),
+        secure: true,
+        configure: (proxy, _options) => {
+          proxy.on('proxyReq', (proxyReq, req, _res) => {
+            console.log('🔁 Proxying request:', req.method, req.url)
+          })
+        }
+      },
+      '/rest/bff': {
+        target: 'https://crm-sandbox.xiaoshouyi.com',
+        changeOrigin: true,
+        secure: true,
+        headers: {
+          // Preserve original headers
+          'Origin': 'https://crm-sandbox.xiaoshouyi.com',
+          'Referer': 'https://crm-sandbox.xiaoshouyi.com/bff/neoweb'
+        }
+      }
+    }
+  },
   
-  // Build configuration
   build: {
     outDir: 'dist',
     rollupOptions: {
-      // List ALL your HTML files here
       input: {
         main: resolve(__dirname, 'index.html'),  // Your main dashboard
         'event-ticketing': resolve(__dirname, 'event-ticketing.html'),
         'communication-history': resolve(__dirname, 'communication-history.html'),
         'message-history': resolve(__dirname, 'message-history.html'),
+        'tagging': resolve(__dirname, 'tagging.html'),
+        'gift-redemption': resolve(__dirname, 'gift-redemption.html'),
+        'champion-charm': resolve(__dirname, 'champion-charm.html'),
+        'lucky-charm': resolve(__dirname, 'lucky-charm.html'),
       },
       output: {
         chunkFileNames: 'assets/js/[name].js',

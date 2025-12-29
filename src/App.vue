@@ -74,11 +74,9 @@
         </div>
       </div>
       
-      <div class="content-wrapper" :style="{ height: isOpen3 ? contentHeight3 + 'px' : '0' }">
+      <div class="content-wrapper" :style="{ height: isOpen3 ? 380 + 'px' : '0' }">
         <div class="section-content" ref="contentRef3">
-          <div class="placeholder-content">
             <messageHistoryTable />
-          </div>
         </div>
       </div>
     </div>
@@ -165,36 +163,40 @@ window.addEventListener('resize', () => {
 </script>
 
 <style scoped>
-/* Wrapper to stack sections vertically */
+/* Container that fits within viewport */
 .sections-wrapper {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
   width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px;
+  max-width: calc(100vw - 32px); /* Full viewport minus padding */
+  padding: 16px;
   box-sizing: border-box;
+  margin: 0 auto;
 }
 
+/* Section container - never wider than viewport */
 .section-container {
   background-color: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-  position: relative;
+  border-radius: 6px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
   width: 100%;
+  max-width: 100%;
+  overflow: hidden; /* Prevent container from overflowing */
   transition: all 0.3s ease;
 }
 
 .section-container.collapsed {
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
+/* SHORTER HEADER */
 .section-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 20px;
+  padding: 10px 16px;
+  height: 44px;
   background-color: #f8f9fa;
   border-bottom: 1px solid #e9ecef;
   cursor: pointer;
@@ -215,12 +217,12 @@ window.addEventListener('resize', () => {
 .header-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .title-icon {
   color: #3b82f6;
-  font-size: 18px;
+  font-size: 16px;
   transition: transform 0.2s ease;
 }
 
@@ -230,7 +232,7 @@ window.addEventListener('resize', () => {
 }
 
 .section-title {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   color: #212529;
   letter-spacing: -0.01em;
@@ -239,9 +241,9 @@ window.addEventListener('resize', () => {
 .header-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   color: #6c757d;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .section-subtitle {
@@ -255,14 +257,14 @@ window.addEventListener('resize', () => {
 .toggle-icon {
   transition: transform 0.3s ease;
   color: #6c757d;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .toggle-icon.open {
   transform: rotate(180deg);
 }
 
-/* Content wrapper with fixed height transition */
+/* Content wrapper - fits within container */
 .content-wrapper {
   overflow: hidden;
   transition: height 0.3s ease;
@@ -270,35 +272,48 @@ window.addEventListener('resize', () => {
   background-color: white;
 }
 
+/* Section content - table can scroll horizontally inside */
 .section-content {
   width: 100%;
+  overflow-x: auto; /* Horizontal scrolling for table only */
   background-color: white;
   min-width: unset !important;
-  padding: 0 !important; /* Remove any padding that might affect height */
 }
 
-/* Ensure tables take full width */
-:deep(.bookingRecordsTable-container),
-:deep(.bookingRecordsTable-container > div),
-:deep(.custom-table),
-:deep(.el-table),
-:deep(.el-table__header-wrapper),
-:deep(.el-table__body-wrapper) {
-  width: 100% !important;
-  max-width: 100% !important;
-  min-width: unset !important;
+/* Container for table should fit within section-content */
+.section-content :deep(.bookingRecordsTable-container) {
+  width: 100%;
+  min-width: 600px; /* Minimum width before scrolling */
 }
 
-/* Specifically target the table element */
-:deep(.el-table) {
-  table-layout: auto !important;
-  width: 100% !important;
+/* Table can be wider than container and scroll horizontally */
+.section-content :deep(.custom-table),
+.section-content :deep(.el-table) {
+  width: auto !important; /* Let table be as wide as it needs */
+  min-width: 100%; /* At least as wide as container */
 }
 
-/* Ensure table cells don't force minimum widths */
+/* Table wrapper should allow horizontal scrolling */
+.section-content :deep(.el-table__body-wrapper) {
+  overflow-x: auto !important;
+}
+
+/* Table cells should not force minimum widths that break layout */
 :deep(.el-table th.el-table__cell),
 :deep(.el-table td.el-table__cell) {
   min-width: unset !important;
+  white-space: nowrap; /* Prevent text wrapping in cells */
+}
+
+/* Table styling */
+:deep(.el-table th.el-table__cell) {
+  padding: 10px 12px !important;
+  font-size: 13px !important;
+}
+
+:deep(.el-table td.el-table__cell) {
+  padding: 10px 12px !important;
+  font-size: 13px !important;
 }
 
 .placeholder-content {
@@ -308,31 +323,46 @@ window.addEventListener('resize', () => {
   border-top: 1px solid #e9ecef;
 }
 
-/* Responsive */
+/* Responsive adjustments */
 @media (max-width: 768px) {
   .sections-wrapper {
-    padding: 10px;
-    gap: 15px;
+    padding: 12px;
+    gap: 12px;
+    max-width: calc(100vw - 24px); /* Less padding on mobile */
   }
   
   .section-header {
-    padding: 14px 16px;
+    padding: 8px 12px;
+    height: 40px;
   }
   
   .section-title {
-    font-size: 15px;
-  }
-  
-  .header-right {
     font-size: 13px;
   }
   
+  .header-right {
+    font-size: 11px;
+    gap: 4px;
+  }
+  
   .title-icon {
-    font-size: 16px;
+    font-size: 14px;
+  }
+  
+  .toggle-icon {
+    font-size: 10px;
   }
   
   .placeholder-content {
     padding: 12px;
   }
+  
+  :deep(.el-table th.el-table__cell),
+  :deep(.el-table td.el-table__cell) {
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+  }
 }
+
+
 </style>

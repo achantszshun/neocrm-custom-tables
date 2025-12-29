@@ -5,6 +5,7 @@
     width="90%"
     :before-close="closeDialog"
     destroy-on-close
+    custom-class="booking-details-dialog"
   >
     <div class="booking-dialog-content">
       <div class="content-container">
@@ -17,27 +18,28 @@
             border
             size="small"
           >
-            <el-table-column prop="itemNo" label="ITEM #" width="80" />
-            <el-table-column prop="ticketNo" label="TICKET NO" width="120" />
-            <el-table-column prop="category" label="CATEGORY" width="120" />
-            <el-table-column prop="description" label="DESCRIPTION" width="200" />
-            <el-table-column prop="quantity" label="QTY" width="80" align="center" />
-            <el-table-column prop="unitPrice" label="UNIT PRICE" width="120" align="right">
+            <!-- CHANGE ALL width TO min-width -->
+            <el-table-column prop="itemNo" label="ITEM #" min-width="80" />
+            <el-table-column prop="ticketNo" label="TICKET NO" min-width="120" />
+            <el-table-column prop="category" label="CATEGORY" min-width="120" />
+            <el-table-column prop="description" label="DESCRIPTION" min-width="200" />
+            <el-table-column prop="quantity" label="QTY" min-width="80" align="center" />
+            <el-table-column prop="unitPrice" label="UNIT PRICE" min-width="120" align="right">
               <template #default="scope">
                 <span class="amount">{{ scope.row.unitPrice }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="amount" label="AMOUNT" width="120" align="right">
+            <el-table-column prop="amount" label="AMOUNT" min-width="120" align="right">
               <template #default="scope">
                 <span class="amount">{{ scope.row.amount }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="tax" label="TAX" width="120" align="right">
+            <el-table-column prop="tax" label="TAX" min-width="120" align="right">
               <template #default="scope">
                 <span class="amount">{{ scope.row.tax }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="used" label="USED" width="100">
+            <el-table-column prop="used" label="USED" min-width="100">
               <template #default="scope">
                 <el-tag 
                   v-if="scope.row.used === 'Used'"
@@ -55,7 +57,7 @@
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="status" label="STATUS" width="100">
+            <el-table-column prop="status" label="STATUS" min-width="100">
               <template #default="scope">
                 <el-tag 
                   :type="getStatusType(scope.row.status)"
@@ -307,7 +309,6 @@ const getStatusType = (status) => {
 </script>
 
 <style scoped>
-/* Your existing styles remain the same */
 .booking-dialog-content {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
@@ -315,18 +316,23 @@ const getStatusType = (status) => {
 .content-container {
   display: flex;
   flex-direction: column;
+  width: 100%;
 }
 
-/* Table Section */
+/* Table Section - Make it fluid */
 .table-section {
   background: #f8fafc;
   border-radius: 8px;
-  overflow: hidden;
+  overflow: auto; /* Changed from hidden to auto */
   border: 1px solid #e2e8f0;
+  width: 100%;
 }
 
+/* Make table cells flexible */
 :deep(.booking-table) {
   font-size: 0.875rem;
+  table-layout: auto !important; /* Allow table to adjust column widths */
+  min-width: 100%; /* Ensure table is at least as wide as container */
 }
 
 :deep(.booking-table .el-table__header-wrapper tr th) {
@@ -338,6 +344,7 @@ const getStatusType = (status) => {
   letter-spacing: 0.05em;
   padding: 0.75rem 1rem;
   border: none;
+  white-space: nowrap; /* Prevent header text from wrapping */
 }
 
 :deep(.booking-table .el-table__body-wrapper tr td) {
@@ -345,10 +352,22 @@ const getStatusType = (status) => {
   color: #1a202c;
   padding: 0.75rem 1rem;
   font-size: 0.875rem;
+  white-space: nowrap; /* Prevent cell content from wrapping */
 }
 
 :deep(.booking-table .el-table__row:hover > td) {
   background: #f7fafc !important;
+}
+
+/* Allow table to scroll horizontally if needed */
+:deep(.booking-table .el-table__body-wrapper) {
+  overflow-x: auto !important;
+}
+
+/* Remove fixed widths from table cells */
+:deep(.booking-table .el-table__cell) {
+  min-width: auto !important;
+  width: auto !important;
 }
 
 .amount {
@@ -368,6 +387,7 @@ const getStatusType = (status) => {
   align-items: center;
   width: 100%;
   gap: 1rem;
+  min-width: 0; /* Allow flex item to shrink */
 }
 
 .summary-items {
@@ -375,12 +395,15 @@ const getStatusType = (status) => {
   gap: 2rem;
   align-items: center;
   flex: 1;
+  min-width: 0; /* Allow flex container to shrink */
+  flex-wrap: wrap; /* Allow items to wrap on smaller screens */
 }
 
 .summary-item {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  flex-shrink: 0; /* Prevent items from shrinking too much */
 }
 
 .summary-label {
@@ -443,6 +466,7 @@ const getStatusType = (status) => {
   color: white !important;
   font-weight: 500;
   min-width: 100px;
+  flex-shrink: 0; /* Prevent button from shrinking */
 }
 
 .custom-close-button:hover {
@@ -490,5 +514,35 @@ const getStatusType = (status) => {
   .summary-value {
     font-size: 0.8rem;
   }
+}
+
+/* Prevent empty space on zoom out */
+:deep(.el-dialog) {
+  max-width: 95vw !important;
+}
+
+:deep(.el-dialog__wrapper) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Ensure table fills dialog */
+:deep(.el-dialog__body) {
+  min-width: 0 !important; /* Allow dialog body to shrink */
+}
+
+/* Make dialog more flexible */
+:deep(.booking-details-dialog) {
+  width: auto !important;
+  min-width: 80%;
+  max-width: 95vw;
+}
+</style>
+
+<style>
+/* Global style to make table cells flexible */
+.el-table__body-wrapper .el-table__cell {
+  min-width: auto !important;
 }
 </style>
