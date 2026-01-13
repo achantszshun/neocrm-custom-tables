@@ -12,34 +12,38 @@
         <div class="table-section">
           <el-table 
             :data="processedPaymentData"
-            class="payment-table"
+            class="custom-table"
             style="width: 100%"
             stripe
-            border
             size="small"
           >
-            <!-- CHANGE ALL width TO min-width -->
-            <el-table-column prop="paymentNo" label="PAYMENT NO" min-width="140" />
-            <el-table-column prop="method" label="METHOD" min-width="120" />
-            <el-table-column prop="reference" label="REFERENCE" min-width="180" />
-            <el-table-column prop="dateTime" label="DATE/TIME" min-width="160" />
-            <el-table-column prop="coupon" label="COUPON" min-width="120" />
-            <el-table-column prop="amount" label="AMOUNT" min-width="120" align="right">
+            <el-table-column prop="paymentNo" label="Payment No" min-width="140" />
+            <el-table-column prop="method" label="Method" min-width="120" />
+            <el-table-column prop="reference" label="Reference" min-width="180" />
+            <el-table-column prop="dateTime" label="Timestamp" min-width="160" />
+            <el-table-column prop="coupon" label="Coupon" min-width="120" />
+            <el-table-column prop="amount" label="Amount" min-width="120" align="right">
               <template #default="scope">
                 <span class="amount">{{ scope.row.amount }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="status" label="STATUS" min-width="120">
+            <el-table-column prop="status" label="Status" min-width="120">
               <template #default="scope">
-                <el-tag 
-                  :type="getStatusType(scope.row.status)"
-                  size="small"
-                >
+                <span :class="`status-badge status-${scope.row.status.toLowerCase()}`">
                   {{ scope.row.status }}
-                </el-tag>
+                </span>
               </template>
             </el-table-column>
           </el-table>
+          <div class="pagination-container">
+          <el-pagination
+            v-model:current-page="pageNum"
+            :page-size="5"
+            layout="total, prev, pager, next"
+            :total="totalItems"
+            @current-change="handleCurrentChange"
+          />
+        </div>
         </div>
       </div>
     </div>
@@ -164,9 +168,9 @@ const initializePaymentDetails = async () => {
     // Parse the response correctly
     if (response?.data?.data?.data?.dataList) {
       paymentData.value = response.data.data.data.dataList
-      console.log('Parsed payment data:', paymentData.value)
+      totalItems.value = paymentData.value.length
+      pageNum.value = 1
     } else if (Array.isArray(response)) {
-      // Direct array response
       paymentData.value = response
     } else {
       console.log('Unexpected response structure:', response)
@@ -179,12 +183,23 @@ const initializePaymentDetails = async () => {
   }
 }
 
+//Pagination 
+const pageNum = ref(1)
+const pageSize = 5 // Fixed page size
+const totalItems = ref(0)
+const handleCurrentChange = (newPage) => {
+    pageNum.value = newPage
+}
+
+
 // Process the API data for the table
 const processedPaymentData = computed(() => {
   if (!paymentData.value.length) return []
-  
+   const start = (pageNum.value - 1) * pageSize
+  const end = start + pageSize
   return paymentData.value.map(item => {
     const entityData = item.entityData || item || {}
+    
     
     return {
       paymentNo: entityData.PaymentNo || entityData.paymentNo || 'N/A',
@@ -197,7 +212,7 @@ const processedPaymentData = computed(() => {
       // Keep original data for calculations
       originalData: entityData
     }
-  })
+  }).slice(start, end)
 })
 
 // Helper function to format currency
@@ -243,20 +258,6 @@ watch(
 const paymentCount = computed(() => {
   return processedPaymentData.value.length || 0
 })
-
-// Get status tag type
-const getStatusType = (status) => {
-  const statusMap = {
-    'PAID': 'success',
-    'COMPLETED': 'success',
-    'PENDING': 'warning',
-    'PROCESSING': 'warning',
-    'FAILED': 'danger',
-    'REFUNDED': 'info',
-    'CANCELLED': 'danger'
-  }
-  return statusMap[status?.toUpperCase()] || 'info'
-}
 
 // Calculate totals from payment data
 const totalPaid = computed(() => {
@@ -316,8 +317,16 @@ const balanceClass = computed(() => {
 </script>
 
 <style scoped>
+.pagination-container {
+  margin-top: 16px;
+  padding: 12px;
+  background: white;
+  border-top: 1px solid #e8eaec;
+  display: flex;
+  justify-content: flex-end;
+}
 .payment-dialog-content {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: "Segoe UI", sans-serif;
 }
 
 .content-container {
@@ -326,55 +335,36 @@ const balanceClass = computed(() => {
   width: 100%;
 }
 
-/* Table Section - Make it fluid */
+/* Table Section - Match the booking records table style */
 .table-section {
-  background: #f8fafc;
-  border-radius: 8px;
-  overflow: auto; /* Changed from hidden to auto */
-  border: 1px solid #e2e8f0;
   width: 100%;
 }
 
-/* Make table cells flexible */
-:deep(.payment-table) {
-  font-size: 0.875rem;
-  table-layout: auto !important; /* Allow table to adjust column widths */
-  min-width: 100%; /* Ensure table is at least as wide as container */
+/* Simple table styling like the booking records table */
+:deep(.custom-table) {
+  font-family: "Segoe UI", sans-serif;
+  font-size: 13px;
+  width: 100%;
 }
 
-:deep(.payment-table .el-table__header-wrapper tr th) {
-  background: #10B981 !important;
-  color: white !important;
+:deep(.custom-table .cell) {
+  line-height: 20px;
+}
+
+:deep(.custom-table th.el-table__cell) {
+  background-color: #f8f9fa;
+  color: #495057;
   font-weight: 600;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 0.75rem 1rem;
-  border: none;
-  white-space: nowrap; /* Prevent header text from wrapping */
+  font-size: 12px;
+  padding: 8px 12px;
 }
 
-:deep(.payment-table .el-table__body-wrapper tr td) {
-  background: white;
-  color: #1a202c;
-  padding: 0.75rem 1rem;
-  font-size: 0.875rem;
-  white-space: nowrap; /* Prevent cell content from wrapping */
+:deep(.custom-table td.el-table__cell) {
+  padding: 8px 12px;
 }
 
-:deep(.payment-table .el-table__row:hover > td) {
-  background: #f7fafc !important;
-}
-
-/* Allow table to scroll horizontally if needed */
-:deep(.payment-table .el-table__body-wrapper) {
-  overflow-x: auto !important;
-}
-
-/* Remove fixed widths from table cells */
-:deep(.payment-table .el-table__cell) {
-  min-width: auto !important;
-  width: auto !important;
+:deep(.custom-table .el-table__row--striped td.el-table__cell) {
+  background-color: #f8f9fa;
 }
 
 .amount {
@@ -382,47 +372,78 @@ const balanceClass = computed(() => {
   color: #1a202c;
 }
 
-/* Single line footer */
+/* Status badges - same as booking records */
+.status-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.status-paid,
+.status-completed {
+  background-color: #d1fae5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+.status-pending,
+.status-processing {
+  background-color: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.status-failed,
+.status-cancelled {
+  background-color: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.status-refunded {
+  background-color: #dbeafe;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+}
+
+/* Single line footer - simplified */
 .single-line-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  gap: 1rem;
-  min-width: 0; /* Allow flex item to shrink */
+  gap: 16px;
+  padding-top: 8px;
+  border-top: 1px solid #e9ecef;
 }
 
 .summary-items {
   display: flex;
-  gap: 2rem;
+  gap: 24px;
   align-items: center;
   flex: 1;
-  min-width: 0; /* Allow flex container to shrink */
-  flex-wrap: wrap; /* Allow items to wrap on smaller screens */
 }
 
 .summary-item {
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  flex-shrink: 0; /* Prevent items from shrinking too much */
 }
 
 .summary-label {
-  font-size: 0.7rem;
-  color: #718096;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-weight: 600;
-  margin-bottom: 0.125rem;
-  white-space: nowrap;
+  font-size: 12px;
+  color: #6c757d;
+  font-weight: 500;
+  margin-bottom: 2px;
 }
 
 .summary-value {
-  font-size: 0.9rem;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   color: #2d3748;
-  white-space: nowrap;
 }
 
 .balance-zero {
@@ -433,82 +454,79 @@ const balanceClass = computed(() => {
   color: #e53e3e;
 }
 
-/* Dialog styling */
+/* Dialog styling - simplified */
 :deep(.el-dialog__header) {
-  background: #2d3748 !important;
+  background: #f8f9fa !important;
   margin: 0 !important;
-  padding: 1rem 1.5rem !important;
-  border-bottom: 1px solid #4a5568 !important;
+  padding: 12px 20px !important;
+  border-bottom: 1px solid #e9ecef !important;
 }
 
 :deep(.el-dialog__title) {
-  color: white !important;
-  font-size: 1.25rem !important;
+  color: #495057 !important;
+  font-size: 14px !important;
   font-weight: 600 !important;
+  font-family: "Segoe UI Semibold", "Segoe UI", sans-serif !important;
 }
 
 :deep(.el-dialog__headerbtn .el-dialog__close) {
-  color: #a0aec0 !important;
+  color: #6c757d !important;
   opacity: 0.8;
-  font-size: 1.25rem !important;
+  font-size: 16px !important;
 }
 
 :deep(.el-dialog__headerbtn:hover .el-dialog__close) {
-  color: white !important;
+  color: #495057 !important;
   opacity: 1;
 }
 
 :deep(.el-dialog__body) {
-  padding: 1.5rem !important;
-  background: #f8fafc !important;
+  padding: 16px 20px !important;
+  background: white !important;
 }
 
 :deep(.el-dialog__footer) {
-  padding: 0.75rem 1.5rem !important;
+  padding: 12px 20px !important;
   background: #f8f9fa !important;
-  border-top: 1px solid #e2e8f0 !important;
+  border-top: 1px solid #e9ecef !important;
 }
 
-/* Button styling */
+/* Button styling - match refresh button style */
 .custom-close-button {
-  background-color: #2d3748 !important;
-  border-color: #2d3748 !important;
+  background: #3b82f6 !important;
   color: white !important;
-  font-weight: 500;
-  min-width: 100px;
-  flex-shrink: 0; /* Prevent button from shrinking */
+  border: none !important;
+  font-size: 12px !important;
+  padding: 4px 12px !important;
+  height: 24px !important;
+  font-weight: 500 !important;
+  font-family: "Segoe UI", sans-serif !important;
 }
 
 .custom-close-button:hover {
-  background-color: #4a5568 !important;
-  border-color: #4a5568 !important;
+  background: #2563eb !important;
 }
 
-.custom-close-button:active,
-.custom-close-button:focus {
-  background-color: #1a202c !important;
-  border-color: #1a202c !important;
+.custom-close-button:active {
+  background: #1d4ed8 !important;
+}
+
+/* Make dialog width more reasonable */
+:deep(.payment-details-dialog) {
+  max-width: 95vw !important;
+  min-width: 80% !important;
 }
 
 /* Responsive adjustments */
 @media (max-width: 768px) {
-  :deep(.payment-table) {
-    font-size: 0.75rem;
-  }
-  
-  :deep(.payment-table .el-table__header-wrapper tr th),
-  :deep(.payment-table .el-table__body-wrapper tr td) {
-    padding: 0.5rem;
-  }
-  
   .single-line-footer {
     flex-direction: column;
-    gap: 1rem;
+    gap: 12px;
     align-items: stretch;
   }
   
   .summary-items {
-    gap: 1rem;
+    gap: 16px;
     flex-wrap: wrap;
     justify-content: space-between;
   }
@@ -516,43 +534,5 @@ const balanceClass = computed(() => {
   .summary-item {
     min-width: 45%;
   }
-  
-  .summary-label {
-    font-size: 0.65rem;
-  }
-  
-  .summary-value {
-    font-size: 0.8rem;
-  }
-}
-
-/* Prevent empty space on zoom out */
-:deep(.el-dialog) {
-  max-width: 95vw !important;
-}
-
-:deep(.el-dialog__wrapper) {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Ensure table fills dialog */
-:deep(.el-dialog__body) {
-  min-width: 0 !important; /* Allow dialog body to shrink */
-}
-
-/* Make dialog more flexible */
-:deep(.payment-details-dialog) {
-  width: auto !important;
-  min-width: 80%;
-  max-width: 95vw;
-}
-</style>
-
-<style>
-/* Global style to make table cells flexible */
-.el-table__body-wrapper .el-table__cell {
-  min-width: auto !important;
 }
 </style>

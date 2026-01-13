@@ -3,7 +3,7 @@
     <div class="module-header" @click="toggleCollapse">
       <h6>
         <span class="header-icon" style="background-color: #8b5cf6"></span>
-        Lucky Charm
+        Lucky Chance
       </h6>
       <div class="header-controls">
         <el-button 
@@ -30,17 +30,18 @@
     <div :class="['module-content', { collapsed: isCollapsed }]">
       <div class="table-container">
         <el-table 
-          :data="LuckyCharm" 
+          :data="paginatedData" 
           :loading="loading"
           class="custom-table"
           style="width: 100%"
           stripe
           size="small"
+          :default-sort="{prop: 'eventTime', order: 'descending'}"
         >  
           <el-table-column 
             prop="eventType" 
             label="Event Type" 
-            min-width="300"
+            min-width="150"
           >
             <template #default="scope">
               <span class="event-badge">
@@ -52,13 +53,12 @@
           <el-table-column 
             prop="eventTime" 
             label="Event Time" 
-            min-width="300"
+            min-width="150"
             sortable
-            :sort-method="sortByDate"
           >
             <template #default="scope">
               <div class="date-time">
-                {{ formatDateTime(scope.row.eventTime) }}
+                {{ scope.row.eventTime }}
               </div>
             </template>
           </el-table-column>
@@ -66,7 +66,7 @@
           <el-table-column 
             prop="point" 
             label="Points" 
-            min-width="250"
+            min-width="150"
           >
             <template #default="scope">
               <span class="point-value">
@@ -78,7 +78,7 @@
           <el-table-column 
             prop="expiredDate" 
             label="Expiry Date" 
-            min-width="280"
+            min-width="150"
           >
             <template #default="scope">
               <div class="date-time">
@@ -90,7 +90,7 @@
           <el-table-column 
             prop="scoreBalance" 
             label="Score Balance" 
-            min-width="280"
+            min-width="150"
           >
             <template #default="scope">
               <span class="score-balance">
@@ -99,13 +99,22 @@
             </template>
           </el-table-column>
         </el-table>
+          <div class="pagination-container">
+          <el-pagination
+            v-model:current-page="pageNum"
+            :page-size="5"
+            layout="total, prev, pager, next"
+            :total="totalItems"
+            @current-change="handleCurrentChange"
+          />
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { Refresh } from '@element-plus/icons-vue'
 import lapp from '../../components/NeoLappSdk.js'
 import fetchCustomerId from '../../components/scraper.js'
@@ -128,40 +137,6 @@ const formatDate = (timestamp) => {
   })
 }
 
-const formatDateTime = (timestamp) => {
-  if (!timestamp) return ''
-  const date = new Date(timestamp)
-  return date.toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
-}
-
-const sortByDate = (a, b) => {
-  return new Date(a.eventTime) - new Date(b.eventTime)
-}
-
-// const loadMockData = () => {
-//   loading.value = true
-  
-//   setTimeout(() => {
-//     if (luckyCharmData?.data?.luckyCharms) {
-//       LuckyCharm.value = luckyCharmData.data.luckyCharms.map(item => ({
-//         eventType: item.eventType || 'N/A',
-//         eventTime: item.eventTime,
-//         point: item.point || 0,
-//         expiredDate: item.expiredDate,
-//         scoreBalance: item.scoreBalance || 0
-//       }))
-//     }
-    
-//     console.log('Loaded lucky charm data:', LuckyCharm.value.length, 'records')
-//     loading.value = false
-//   }, 500)
-// }
 function getQueryParam(param) {
   const params = new URLSearchParams(window.location.search);
   return params.get(param);
@@ -181,15 +156,30 @@ const initializeData = async () => {
     const response = await lapp.connection.invoke({
       url: '/rest/data/v2.0/scripts/api/lp/point/balance',
       data: {
-        // "customerId": customerId,
-        "customerId": "CRC000000000007",
+        "customerId": customerId,
         "point_system": "LUCKY_CHANCE",
         "pageNo": 1,
-        "pageSize": 5
+        "pageSize": 100
       }
     })
 
     console.log('Lucky Charm API Success: ', response)
+    const pointBalanceArray = response.data.data.object.data
+    
+    const sortedArray = [...pointBalanceArray].sort((a, b) => {
+      return new Date(b.eventTime) - new Date(a.eventTime)
+    })
+    
+    LuckyCharm.value = sortedArray.map(data => ({
+      eventType: data.eventType, 
+      eventTime: data.eventTime.slice(0, 19), 
+      point: data.point, 
+      expiredDate: data.expiredDate,
+      scoreBalance: data.pointBalance
+    }))
+    
+    totalItems.value = LuckyCharm.value.length
+    pageNum.value = 1
   }
   catch (error) {
     console.error('LP Lucky Charm Failed:', error)
@@ -199,12 +189,35 @@ const initializeData = async () => {
   }
 }
 
+const pageNum = ref(1)
+const pageSize = 5
+const totalItems = ref(0)
+
+const paginatedData = computed(() => {
+  const start = (pageNum.value - 1) * pageSize 
+  const end = start + pageSize
+  return LuckyCharm.value.slice(start, end)
+})
+
+const handleCurrentChange = (newPage) => {
+    pageNum.value = newPage
+}
+
 onMounted(() => {
   initializeData()
 })
 </script>
 
 <style scoped>
+.pagination-container {
+  margin-top: 16px;
+  padding: 12px;
+  background: white;
+  border-top: 1px solid #e8eaec;
+  display: flex;
+  justify-content: flex-end;
+}
+
 .module-container {
   background: white;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -268,11 +281,11 @@ onMounted(() => {
 }
 
 .refresh-button:hover {
-  background: #7c3aed;
+  background: #7946f1;
 }
 
 .refresh-button:active {
-  background: #6d28d9;
+  background: #b193f7;
 }
 
 .section-subtitle {
@@ -317,36 +330,9 @@ onMounted(() => {
 .table-container {
   width: 100%;
   padding: 0;
-  min-width: 800px;
+  min-width: 1200px;
 }
 
-.event-badge {
-  display: inline-block;
-  padding: 4px 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: white;
-  background: #8b5cf6;
-}
-
-.date-time {
-  font-size: 13px;
-  color: #1f2937;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.point-value {
-  font-size: 13px;
-  color: #10b981;
-  font-weight: 600;
-}
-
-.score-balance {
-  font-size: 13px;
-  color: #1d4ed8;
-  font-weight: 700;
-}
 </style>
 
 <style>
@@ -357,47 +343,10 @@ onMounted(() => {
 
 .module-content .el-table .cell {
   line-height: 20px;
-  padding: 8px 12px !important;
 }
 
 .module-content .cust-table-header,
 .module-content .cust-table-header th.el-table__cell {
   background-color: #f8f9fa;
-}
-
-.module-content .el-table__header-wrapper th.el-table__cell {
-  background-color: #f8f9fa !important;
-  color: #495057 !important;
-  font-weight: 600;
-  border-bottom: 1px solid #e9ecef;
-  padding: 8px 12px !important;
-}
-
-.module-content .el-table__body-wrapper td.el-table__cell {
-  border-bottom: 1px solid #e9ecef;
-  padding: 8px 12px !important;
-  vertical-align: middle;
-}
-
-.module-content .el-table__body tr:hover > td.el-table__cell {
-  background-color: #f8f9fa;
-}
-
-.module-content .el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
-  background-color: #fcfcfc;
-}
-
-.module-content .el-table {
-  border-radius: 0;
-  overflow: hidden;
-}
-
-.module-content .el-table--border {
-  border: none;
-}
-
-.module-content .el-table--border th.el-table__cell,
-.module-content .el-table--border td.el-table__cell {
-  border-right: none;
 }
 </style>

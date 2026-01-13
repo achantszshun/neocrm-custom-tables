@@ -30,28 +30,28 @@
     <div :class="['module-content', { collapsed: isCollapsed }]">
       <div class="table-container">
         <el-table 
-          :data="bookings" 
+          :data="paginatedBookings" 
           :loading="loading"
           class="custom-table"
           style="width: 100%"
           stripe
           size="small"
         >
-          <el-table-column prop="orderNo" label="ORDER NO" width="130">
+          <el-table-column prop="orderNo" label="Order No" width="130">
             <template #default="scope">
               <span class="order-no">{{ scope.row.orderNo }}</span>
             </template>
           </el-table-column>
           
-          <el-table-column prop="description" label="DESCRIPTION" min-width="170" />
+          <el-table-column prop="description" label="Description" min-width="170" />
         
-          <el-table-column prop="eventDateTime" label="EVENT DATE/TIME" width="170" />
+          <el-table-column prop="eventDateTime" label="Event Date" width="170" />
           
-          <el-table-column prop="transactionDate" label="TRANSACTION DATE" width="170" />
+          <el-table-column prop="transactionDate" label="Transaction Date" width="170" />
 
-          <el-table-column prop="createdOn" label="CREATION DATE" width="140" />
+          <el-table-column prop="createdOn" label="Creation Date" width="140" />
           
-          <el-table-column prop="status" label="STATUS" width="120">
+          <el-table-column prop="status" label="Status" width="120">
             <template #default="scope">
               <span :class="`status-badge status-${scope.row.status.toLowerCase()}`">
                 {{ scope.row.status }}
@@ -59,19 +59,19 @@
             </template>
           </el-table-column>
 
-          <el-table-column prop="salesTotal" label="SALES TOTAL" width="130" align="right">
+          <el-table-column prop="salesTotal" label="Sales Total" width="130" align="right">
             <template #default="scope">
               <span class="amount">{{ scope.row.salesTotal }}</span>
             </template>
           </el-table-column>
           
-          <el-table-column prop="taxTotal" label="TAX TOTAL" width="130" align="right">
+          <el-table-column prop="taxTotal" label="Tax Total" width="130" align="right">
             <template #default="scope">
               <span class="amount">{{ scope.row.taxTotal }}</span>
             </template>
           </el-table-column>
           
-          <el-table-column prop="channel" label="BOOK CHANNEL" width="120">
+          <el-table-column prop="channel" label="Book Channel" width="120">
             <template #default="scope">
               <span :class="`channel-badge channel-${scope.row.channel.toLowerCase()}`">
                 {{ scope.row.channel }}
@@ -80,7 +80,7 @@
           </el-table-column>
           
           
-          <el-table-column label="ACTIONS" width="140" fixed="right">
+          <el-table-column label="Actions" width="140" fixed="right">
             <template #default="scope">
               <div class="action-buttons">
                 <el-button 
@@ -99,6 +99,15 @@
             </template>
           </el-table-column>
         </el-table>
+        <div class="pagination-container">
+          <el-pagination
+            v-model:current-page="pageNum"
+            :page-size="5"
+            layout="total, prev, pager, next"
+            :total="totalItems"
+            @current-change="handleCurrentChange"
+          />
+        </div>
       </div>
 
       <!-- Dialogs -->
@@ -117,7 +126,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import paymentRecords from './paymentRecords.vue'
 import bookingDetails from './bookingDetails.vue'
 import lapp from './../../components/NeoLappSdk.js'
@@ -126,9 +135,21 @@ import { Refresh, Document, Wallet } from '@element-plus/icons-vue'
 import fetchCustomerId from '../../components/scraper.js'
 
 // Reactive data
-const bookings = ref([])
+const allBookings = ref([])
 const loading = ref(false)
 const isCollapsed = ref(false)
+
+// Pagination
+const pageNum = ref(1)
+const pageSize = 5 // Fixed page size
+const totalItems = ref(0)
+
+// Computed property for paginated data
+const paginatedBookings = computed(() => {
+  const start = (pageNum.value - 1) * pageSize
+  const end = start + pageSize
+  return allBookings.value.slice(start, end)
+})
 
 // Dialogs 
 const paymentRecordsVisible = ref(false)
@@ -154,6 +175,7 @@ const viewBookingDetails = (CustomerID, orderNo) => {
     bookingCustomerID.value = CustomerID;
     bookingDetailsVisible.value = true;
 }
+
 // Helper function to format date/time
 const formatDateTime = (dateTimeStr) => {
     if (!dateTimeStr) return ''
@@ -188,7 +210,6 @@ function getQueryParam(param) {
 
 const recordId = getQueryParam('recordId')
 
-
 // Process API response data
 const processBookingsData = (apiData) => {
     return apiData.map(item => {
@@ -217,7 +238,6 @@ const initializeData = async () => {
     try {
         loading.value = true
         
-        // FIRST: Get the customer ID
         const customerId = await fetchCustomerId(recordId) 
         
         if (!customerId) {
@@ -226,9 +246,6 @@ const initializeData = async () => {
             return
         }
         
-        console.log('Found customer ID:', customerId)
-        
-        // SECOND: Use the customer ID in the API call
         const timestamp = Math.floor(Date.now() / 1000).toString()
         const signingContent = corporationId + timestamp
         const sign = CryptoJS.HmacSHA256(signingContent, secretKey)
@@ -251,21 +268,34 @@ const initializeData = async () => {
                     "filter": [{
                         "property": "CustomerID",
                         "operation": "EQUAL",
-                        // "value": customerId 
-                        "value": "CRC000000000007",
+                        "value": customerId 
+                        // SAMPLE: CRC00000000049
+
                     }]          
                 }
             }
         })
         
-        console.log('API response:', response.data.data.data.dataList)
-        const apiBookings = response.data.data.data.dataList
-        bookings.value = processBookingsData(apiBookings)
+        const allApiBookings = response.data.data.data.dataList
+        
+        // Process and store all data
+        allBookings.value = processBookingsData(allApiBookings)
+        
+        // Set total items count
+        totalItems.value = allBookings.value.length
+        
+        // Reset to first page
+        pageNum.value = 1
+        
     } catch (error) {
         console.error('Data list fetch failed:', error)
     } finally {
         loading.value = false
     }
+}
+
+const handleCurrentChange = (newPage) => {
+    pageNum.value = newPage
 }
 
 onMounted(() => {
@@ -387,6 +417,15 @@ onMounted(() => {
   width: 100%;
   padding: 0;
   min-width: 1200px;
+}
+
+.pagination-container {
+  margin-top: 16px;
+  padding: 12px;
+  background: white;
+  border-top: 1px solid #e8eaec;
+  display: flex;
+  justify-content: flex-end;
 }
 
 </style>

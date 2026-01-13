@@ -30,7 +30,7 @@
     <div :class="['module-content', { collapsed: isCollapsed }]">
       <div class="table-container">
         <el-table 
-          :data="MsgHistory" 
+          :data="paginatedData" 
           :loading="loading"
           class="custom-table"
           style="width: 100%"
@@ -94,13 +94,22 @@
             </template>
           </el-table-column>
         </el-table>
+         <div class="pagination-container">
+          <el-pagination
+            v-model:current-page="pageNum"
+            :page-size="5"
+            layout="total, prev, pager, next"
+            :total="totalItems"
+            @current-change="handleCurrentChange"
+          />
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { Refresh } from '@element-plus/icons-vue'
 import lapp from './../../components/NeoLappSdk.js'
 import fetchCustomerId from '../../components/scraper.js'
@@ -153,11 +162,11 @@ const initializeData = async () => {
     const response = await lapp.connection.invoke({
       url: '/rest/data/v2.0/scripts/api/lp/msg/list', 
       data: {
-        // "customerId": await fetchCustomerId(recordId),
-        "customerId": "CRC000000000007",
+        // sample: "customerId": "CRC000000000007",
+        "customerId": await fetchCustomerId(recordId),
         "channel": "PERSONAL",
-        "pageNo": 2, 
-        "pageSize": 19
+        "pageNo": 1, 
+        "pageSize": 1000
       }
     })
     const msgArray = response.data.data.object.data
@@ -169,7 +178,8 @@ const initializeData = async () => {
       sendTime: msg.sendTime
 
     }))
-
+    totalItems.value = MsgHistory.value.length
+    pageNum.value = 1
   }
   catch (error) {
     console.error('API Fetch Failed:', error)
@@ -179,6 +189,18 @@ const initializeData = async () => {
   }
 }
 
+// Pagination
+const pageNum = ref(1)
+const pageSize = 5 // Fixed page size
+const totalItems = ref(0)
+
+const paginatedData = computed(() => {
+  const start = (pageNum.value - 1) * pageSize
+  const end = start + pageSize 
+  return MsgHistory.value.slice(start, end)
+})
+
+
 // Load data on mount
 onMounted(() => {
   initializeData()
@@ -186,6 +208,15 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.pagination-container {
+  margin-top: 16px;
+  padding: 12px;
+  background: white;
+  border-top: 1px solid #e8eaec;
+  display: flex;
+  justify-content: flex-end;
+}
+
 .module-container {
   background: white;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -249,11 +280,11 @@ onMounted(() => {
 }
 
 .refresh-button:hover {
-  background: #0da271;
+  background: #10b981;
 }
 
 .refresh-button:active {
-  background: #059669;
+  background: #a1d5c4;
 }
 
 .section-subtitle {
@@ -298,75 +329,9 @@ onMounted(() => {
 .table-container {
   width: 100%;
   padding: 0;
-  min-width: 800px;
+  min-width: 1200px;
 }
 
-/* Template Code styling */
-.template-code {
-  font-family: 'Fira Code', 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
-  font-size: 13px;
-  color: #374151;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-
-/* Message content styling */
-.message-content {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.message-title {
-  font-weight: 600;
-  color: #1f2937;
-  font-size: 13px;
-}
-
-.message-text {
-  color: #6b7280;
-  font-size: 12px;
-  line-height: 1.3;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Channel badge */
-.channel-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-  color: white;
-  font-size: 11px;
-  font-weight: 500;
-  text-transform: uppercase;
-  height: 20px;
-  line-height: 1.2;
-}
-
-/* Send time styling */
-.send-time {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.send-date {
-  font-weight: 500;
-  color: #1f2937;
-  font-size: 13px;
-}
-
-.send-time-detail {
-  color: #6b7280;
-  font-size: 12px;
-}
 </style>
 
 <style>
@@ -378,53 +343,10 @@ onMounted(() => {
 
 .module-content .el-table .cell {
   line-height: 20px;
-  padding: 8px 12px !important;
 }
 
 .module-content .cust-table-header,
 .module-content .cust-table-header th.el-table__cell {
   background-color: #f8f9fa;
-}
-
-/* Table header styling */
-.module-content .el-table__header-wrapper th.el-table__cell {
-  background-color: #f8f9fa !important;
-  color: #495057 !important;
-  font-weight: 600;
-  border-bottom: 1px solid #e9ecef;
-  padding: 8px 12px !important;
-}
-
-/* Table body styling */
-.module-content .el-table__body-wrapper td.el-table__cell {
-  border-bottom: 1px solid #e9ecef;
-  padding: 8px 12px !important;
-  vertical-align: middle;
-}
-
-/* Hover effect */
-.module-content .el-table__body tr:hover > td.el-table__cell {
-  background-color: #f8f9fa;
-}
-
-/* Striped rows */
-.module-content .el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
-  background-color: #fcfcfc;
-}
-
-/* Border radius for table */
-.module-content .el-table {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-/* Remove outer borders */
-.module-content .el-table--border {
-  border: none;
-}
-
-.module-content .el-table--border th.el-table__cell,
-.module-content .el-table--border td.el-table__cell {
-  border-right: none;
 }
 </style>

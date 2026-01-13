@@ -42,7 +42,7 @@
       
       <div class="table-container" v-else>
         <el-table 
-          :data="TaggingInfo" 
+          :data="paginatedData" 
           :loading="loading"
           class="custom-table"
           style="width: 100%"
@@ -88,6 +88,15 @@
          </template>
          </el-table-column>
         </el-table>
+         <div class="pagination-container">
+          <el-pagination
+            v-model:current-page="pageNum"
+            :page-size="5"
+            layout="total, prev, pager, next"
+            :total="totalItems"
+            @current-change="handleCurrentChange"
+          />
+        </div>
       </div>
     </div>
   </div>
@@ -97,6 +106,7 @@
 import { ref, onMounted } from 'vue'
 import { Refresh } from '@element-plus/icons-vue'
 import lapp from './../../components/NeoLappSdk.js'
+import fetchCustomerId from '../../components/scraper.js'
 
 const TaggingInfo = ref([])
 const loading = ref(false)
@@ -106,13 +116,22 @@ const toggleCollapse = () => {
   isCollapsed.value = !isCollapsed.value;
 };
 
+function getQueryParam(param) {
+  const params = new URLSearchParams(window.location.search);
+  return params.get(param);
+}
+const recordId = getQueryParam('recordId')
+
 const initializeData = async () => {
     try {
       loading.value = true
+      const customerId = await fetchCustomerId(recordId)
         const response = await lapp.connection.invoke({
           url: '/rest/data/v2.0/scripts/api/cdp/user/tag',
           data: {
-            'oneIdList': ['47']
+            // sample: 'saList': 'CRC00000000325',
+            'saKey': 'code__c',
+            'saList': [`${customerId}`]
           },
         })
         console.log('Full API Response:', response) 
@@ -123,6 +142,8 @@ const initializeData = async () => {
           tagName: tag.tagName, 
           tagValue: tag.valueRule[0].tagValue
         })) 
+        totalItems.value = TaggingInfo.value.length
+        pageNum.value = 1
       }
     catch (error) {
       console.error('API fetch failed: ', error)
@@ -132,6 +153,22 @@ const initializeData = async () => {
     }
 }
 
+//Pagination
+
+const pageNum = ref(1)
+const pageSize = 5 
+const totalItems = ref(0)
+
+const paginatedData = computed(() => {
+  const start = (pageNum.value - 1) * pageSize
+  const end = start + pageSize
+  return TaggingInfo.value.slice(start, end)
+})
+
+const handleCurrentChange = (newPage) => {
+    pageNum.value = newPage
+}
+
 
 onMounted(() => {
   initializeData()
@@ -139,6 +176,14 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.pagination-container {
+  margin-top: 16px;
+  padding: 12px;
+  background: white;
+  border-top: 1px solid #e8eaec;
+  display: flex;
+  justify-content: flex-end;
+}
 .module-container {
   background: white;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -202,11 +247,11 @@ onMounted(() => {
 }
 
 .refresh-button:hover {
-  background: #0da271;
+  background: #00b478;
 }
 
 .refresh-button:active {
-  background: #059669;
+  background: #4dd2a6;
 }
 
 .section-subtitle {
@@ -251,98 +296,13 @@ onMounted(() => {
 .table-container {
   width: 100%;
   padding: 0;
-  min-width: 1350px;
+  min-width: 1200px;
 }
 
-.no-data {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 200px;
-  padding: 40px 20px;
-  background-color: #f8f9fa;
-}
-
-.no-data-content {
-  text-align: center;
-  color: #6c757d;
-}
-
-.no-data-content svg {
-  margin-bottom: 16px;
-  opacity: 0.6;
-}
-
-.no-data-content p {
-  margin: 4px 0;
-  font-size: 14px;
-}
-
-.no-data-content .hint {
-  font-size: 12px;
-  color: #adb5bd;
-  max-width: 400px;
-  margin: 8px auto 0;
-  line-height: 1.4;
-}
-
-.tag-name {
-  font-weight: 600;
-  color: #1f2937;
-  font-size: 13px;
-}
-
-.tag-value {
-  color: #374151;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.no-value {
-  color: #9ca3af;
-  font-style: italic;
-  font-size: 13px;
-}
-
-.no-value-text {
-  color: #dc2626;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.possible-values {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.value-hint {
-  color: #6b7280;
-  font-size: 11px;
-  font-weight: 500;
-  margin-top: 2px;
-}
-
-.value-tag {
-  margin-right: 6px;
-  margin-bottom: 4px;
-  background-color: #f3f4f6;
-  color: #374151;
-  border: 1px solid #d1d5db;
-}
-
-.tag-type {
-  color: #6b7280;
-  font-size: 12px;
-  font-weight: 500;
-  padding: 2px 8px;
-  background-color: #f3f4f6;
-  border-radius: 4px;
-  display: inline-block;
-}
 </style>
 
 <style>
+/* SIMPLE GLOBAL STYLES LIKE YOUR COWORKER'S */
 .module-content .el-table {
   font-family: "Segoe UI", sans-serif;
   font-size: 13px;
@@ -350,47 +310,10 @@ onMounted(() => {
 
 .module-content .el-table .cell {
   line-height: 20px;
-  padding: 8px 12px !important;
 }
 
 .module-content .cust-table-header,
 .module-content .cust-table-header th.el-table__cell {
   background-color: #f8f9fa;
-}
-
-.module-content .el-table__header-wrapper th.el-table__cell {
-  background-color: #f8f9fa !important;
-  color: #495057 !important;
-  font-weight: 600;
-  border-bottom: 1px solid #e9ecef;
-  padding: 8px 12px !important;
-}
-
-.module-content .el-table__body-wrapper td.el-table__cell {
-  border-bottom: 1px solid #e9ecef;
-  padding: 8px 12px !important;
-  vertical-align: middle;
-}
-
-.module-content .el-table__body tr:hover > td.el-table__cell {
-  background-color: #f8f9fa;
-}
-
-.module-content .el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
-  background-color: #fcfcfc;
-}
-
-.module-content .el-table {
-  border-radius: 0;
-  overflow: hidden;
-}
-
-.module-content .el-table--border {
-  border: none;
-}
-
-.module-content .el-table--border th.el-table__cell,
-.module-content .el-table--border td.el-table__cell {
-  border-right: none;
 }
 </style>

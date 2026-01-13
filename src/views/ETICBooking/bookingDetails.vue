@@ -12,62 +12,55 @@
         <div class="table-section">
           <el-table 
             :data="processedBookingDetails"
-            class="booking-table"
+            class="custom-table"
             style="width: 100%"
             stripe
-            border
             size="small"
           >
-            <!-- CHANGE ALL width TO min-width -->
-            <el-table-column prop="itemNo" label="ITEM #" min-width="80" />
-            <el-table-column prop="ticketNo" label="TICKET NO" min-width="120" />
-            <el-table-column prop="category" label="CATEGORY" min-width="120" />
-            <el-table-column prop="description" label="DESCRIPTION" min-width="200" />
-            <el-table-column prop="quantity" label="QTY" min-width="80" align="center" />
-            <el-table-column prop="unitPrice" label="UNIT PRICE" min-width="120" align="right">
+            <el-table-column prop="itemNo" label="Item No" min-width="80" />
+            <el-table-column prop="ticketNo" label="Ticket No" min-width="120" />
+            <el-table-column prop="category" label="Category" min-width="120" />
+            <el-table-column prop="description" label="Description" min-width="200" />
+            <el-table-column prop="quantity" label="Quantity" min-width="100" align="center" />
+            <el-table-column prop="unitPrice" label="Unit Price" min-width="120" align="right">
               <template #default="scope">
                 <span class="amount">{{ scope.row.unitPrice }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="amount" label="AMOUNT" min-width="120" align="right">
+            <el-table-column prop="amount" label="Amount" min-width="120" align="right">
               <template #default="scope">
                 <span class="amount">{{ scope.row.amount }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="tax" label="TAX" min-width="120" align="right">
+            <el-table-column prop="tax" label="Tax" min-width="120" align="right">
               <template #default="scope">
                 <span class="amount">{{ scope.row.tax }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="used" label="USED" min-width="100">
+            <el-table-column prop="used" label="Used" min-width="100">
               <template #default="scope">
-                <el-tag 
-                  v-if="scope.row.used === 'Used'"
-                  type="success"
-                  size="small"
-                >
+                <span :class="`status-badge status-${scope.row.used.toLowerCase()}`">
                   {{ scope.row.used }}
-                </el-tag>
-                <el-tag 
-                  v-if="scope.row.used === 'Unused'"
-                  type="danger"
-                  size="small"
-                >
-                  {{ scope.row.used }}
-                </el-tag>
+                </span>
               </template>
             </el-table-column>
-            <el-table-column prop="status" label="STATUS" min-width="100">
+            <el-table-column prop="status" label="Status" min-width="100">
               <template #default="scope">
-                <el-tag 
-                  :type="getStatusType(scope.row.status)"
-                  size="small"
-                >
+                <span :class="`status-badge status-${scope.row.status.toLowerCase()}`">
                   {{ scope.row.status }}
-                </el-tag>
+                </span>
               </template>
             </el-table-column>
           </el-table>
+          <div class="pagination-container">
+          <el-pagination
+            v-model:current-page="pageNum"
+            :page-size="5"
+            layout="total, prev, pager, next"
+            :total="totalItems"
+            @current-change="handleCurrentChange"
+          />
+        </div>
         </div>
       </div>
     </div>
@@ -190,15 +183,9 @@ const initializeBookingDetails = async () => {
     })
     
     console.log('API Response:', response)
-    
-    // Parse the response correctly - based on your API structure
-    if (response?.data?.data?.data?.dataList) {
-      bookingDetailsData.value = response.data.data.data.dataList
-      console.log('Parsed data:', bookingDetailsData.value)
-    } else {
-      console.log('Unexpected response structure:', response)
-      bookingDetailsData.value = []
-    }
+    bookingDetailsData.value = response.data.data.data.dataList
+    totalItems.value = bookingDetailsData.value.length
+    pageNum.value = 1 
   }
   catch (error) {
     console.error('Fetch Data Details Failed: ', error)
@@ -208,12 +195,23 @@ const initializeBookingDetails = async () => {
   }
 }
 
+// Pagination
+const pageNum = ref(1)
+const pageSize = 5 // Fixed page size
+const totalItems = ref(0)
+const handleCurrentChange = (newPage) => {
+    pageNum.value = newPage
+}
+
+
 // Process the API data for the table
 const processedBookingDetails = computed(() => {
   if (!bookingDetailsData.value.length) return []
-  
+  const start = (pageNum.value - 1) * pageSize
+  const end = start + pageSize
   return bookingDetailsData.value.map(item => {
     const entityData = item.entityData || {}
+    
     
     return {
       itemNo: entityData.ItemNo || 'N/A',
@@ -229,7 +227,7 @@ const processedBookingDetails = computed(() => {
       // Keep original data if needed
       originalData: entityData
     }
-  })
+  }).slice(start, end)
 })
 
 // Helper function to format currency
@@ -294,23 +292,19 @@ const grandTotal = computed(() => {
     maximumFractionDigits: 2
   })}`
 })
-
-// Get status type for tags
-const getStatusType = (status) => {
-  const statusMap = {
-    'Active': 'success',
-    'Inactive': 'danger',
-    'Archived': 'warning',
-    'Used': 'success',
-    'Unused': 'warning'
-  }
-  return statusMap[status] || 'info'
-}
 </script>
 
 <style scoped>
+.pagination-container {
+  margin-top: 16px;
+  padding: 12px;
+  background: white;
+  border-top: 1px solid #e8eaec;
+  display: flex;
+  justify-content: flex-end;
+}
 .booking-dialog-content {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: "Segoe UI", sans-serif;
 }
 
 .content-container {
@@ -319,55 +313,36 @@ const getStatusType = (status) => {
   width: 100%;
 }
 
-/* Table Section - Make it fluid */
+/* Table Section - Match the booking records table style */
 .table-section {
-  background: #f8fafc;
-  border-radius: 8px;
-  overflow: auto; /* Changed from hidden to auto */
-  border: 1px solid #e2e8f0;
   width: 100%;
 }
 
-/* Make table cells flexible */
-:deep(.booking-table) {
-  font-size: 0.875rem;
-  table-layout: auto !important; /* Allow table to adjust column widths */
-  min-width: 100%; /* Ensure table is at least as wide as container */
+/* Simple table styling like the booking records table */
+:deep(.custom-table) {
+  font-family: "Segoe UI", sans-serif;
+  font-size: 13px;
+  width: 100%;
 }
 
-:deep(.booking-table .el-table__header-wrapper tr th) {
-  background: #001F3F !important;
-  color: white !important;
+:deep(.custom-table .cell) {
+  line-height: 20px;
+}
+
+:deep(.custom-table th.el-table__cell) {
+  background-color: #f8f9fa;
+  color: #495057;
   font-weight: 600;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 0.75rem 1rem;
-  border: none;
-  white-space: nowrap; /* Prevent header text from wrapping */
+  font-size: 12px;
+  padding: 8px 12px;
 }
 
-:deep(.booking-table .el-table__body-wrapper tr td) {
-  background: white;
-  color: #1a202c;
-  padding: 0.75rem 1rem;
-  font-size: 0.875rem;
-  white-space: nowrap; /* Prevent cell content from wrapping */
+:deep(.custom-table td.el-table__cell) {
+  padding: 8px 12px;
 }
 
-:deep(.booking-table .el-table__row:hover > td) {
-  background: #f7fafc !important;
-}
-
-/* Allow table to scroll horizontally if needed */
-:deep(.booking-table .el-table__body-wrapper) {
-  overflow-x: auto !important;
-}
-
-/* Remove fixed widths from table cells */
-:deep(.booking-table .el-table__cell) {
-  min-width: auto !important;
-  width: auto !important;
+:deep(.custom-table .el-table__row--striped td.el-table__cell) {
+  background-color: #f8f9fa;
 }
 
 .amount {
@@ -377,128 +352,143 @@ const getStatusType = (status) => {
 
 .grand-total {
   color: #001F3F;
-  font-size: 1rem;
+  font-weight: 700;
 }
 
-/* Single line footer */
+/* Status badges - same as booking records */
+.status-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.status-active,
+.status-used {
+  background-color: #d1fae5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+.status-inactive,
+.status-unused {
+  background-color: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+/* Single line footer - simplified */
 .single-line-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  gap: 1rem;
-  min-width: 0; /* Allow flex item to shrink */
+  gap: 16px;
+  padding-top: 8px;
+  border-top: 1px solid #e9ecef;
 }
 
 .summary-items {
   display: flex;
-  gap: 2rem;
+  gap: 24px;
   align-items: center;
   flex: 1;
-  min-width: 0; /* Allow flex container to shrink */
-  flex-wrap: wrap; /* Allow items to wrap on smaller screens */
 }
 
 .summary-item {
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  flex-shrink: 0; /* Prevent items from shrinking too much */
 }
 
 .summary-label {
-  font-size: 0.7rem;
-  color: #718096;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-weight: 600;
-  margin-bottom: 0.125rem;
-  white-space: nowrap;
+  font-size: 12px;
+  color: #6c757d;
+  font-weight: 500;
+  margin-bottom: 2px;
 }
 
 .summary-value {
-  font-size: 0.9rem;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   color: #2d3748;
-  white-space: nowrap;
 }
 
-/* Dialog styling */
+/* Dialog styling - simplified */
 :deep(.el-dialog__header) {
-  background: #10B981 !important;
+  background: #f8f9fa !important;
   margin: 0 !important;
-  padding: 1rem 1.5rem !important;
-  border-bottom: 1px solid #0da271 !important;
+  padding: 12px 20px !important;
+  border-bottom: 1px solid #e9ecef !important;
 }
 
 :deep(.el-dialog__title) {
-  color: white !important;
-  font-size: 1.25rem !important;
+  color: #495057 !important;
+  font-size: 14px !important;
   font-weight: 600 !important;
+  font-family: "Segoe UI Semibold", "Segoe UI", sans-serif !important;
 }
 
 :deep(.el-dialog__headerbtn .el-dialog__close) {
-  color: white !important;
+  color: #6c757d !important;
   opacity: 0.8;
-  font-size: 1.25rem !important;
+  font-size: 16px !important;
 }
 
 :deep(.el-dialog__headerbtn:hover .el-dialog__close) {
-  color: white !important;
+  color: #495057 !important;
   opacity: 1;
 }
 
 :deep(.el-dialog__body) {
-  padding: 1.5rem !important;
-  background: #f8fafc !important;
+  padding: 16px 20px !important;
+  background: white !important;
 }
 
 :deep(.el-dialog__footer) {
-  padding: 0.75rem 1.5rem !important;
+  padding: 12px 20px !important;
   background: #f8f9fa !important;
-  border-top: 1px solid #e2e8f0 !important;
+  border-top: 1px solid #e9ecef !important;
 }
 
-/* Button styling */
+/* Button styling - match refresh button style */
 .custom-close-button {
-  background-color: #001F3F !important;
-  border-color: #001F3F !important;
+  background: #3b82f6 !important;
   color: white !important;
-  font-weight: 500;
-  min-width: 100px;
-  flex-shrink: 0; /* Prevent button from shrinking */
+  border: none !important;
+  font-size: 12px !important;
+  padding: 4px 12px !important;
+  height: 24px !important;
+  font-weight: 500 !important;
+  font-family: "Segoe UI", sans-serif !important;
 }
 
 .custom-close-button:hover {
-  background-color: #003366 !important;
-  border-color: #003366 !important;
+  background: #2563eb !important;
 }
 
-.custom-close-button:active,
-.custom-close-button:focus {
-  background-color: #00264d !important;
-  border-color: #00264d !important;
+.custom-close-button:active {
+  background: #1d4ed8 !important;
+}
+
+/* Make dialog width more reasonable */
+:deep(.booking-details-dialog) {
+  max-width: 95vw !important;
+  min-width: 80% !important;
 }
 
 /* Responsive adjustments */
 @media (max-width: 768px) {
-  :deep(.booking-table) {
-    font-size: 0.75rem;
-  }
-  
-  :deep(.booking-table .el-table__header-wrapper tr th),
-  :deep(.booking-table .el-table__body-wrapper tr td) {
-    padding: 0.5rem;
-  }
-  
   .single-line-footer {
     flex-direction: column;
-    gap: 1rem;
+    gap: 12px;
     align-items: stretch;
   }
   
   .summary-items {
-    gap: 1rem;
+    gap: 16px;
     flex-wrap: wrap;
     justify-content: space-between;
   }
@@ -506,43 +496,5 @@ const getStatusType = (status) => {
   .summary-item {
     min-width: 45%;
   }
-  
-  .summary-label {
-    font-size: 0.65rem;
-  }
-  
-  .summary-value {
-    font-size: 0.8rem;
-  }
-}
-
-/* Prevent empty space on zoom out */
-:deep(.el-dialog) {
-  max-width: 95vw !important;
-}
-
-:deep(.el-dialog__wrapper) {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Ensure table fills dialog */
-:deep(.el-dialog__body) {
-  min-width: 0 !important; /* Allow dialog body to shrink */
-}
-
-/* Make dialog more flexible */
-:deep(.booking-details-dialog) {
-  width: auto !important;
-  min-width: 80%;
-  max-width: 95vw;
-}
-</style>
-
-<style>
-/* Global style to make table cells flexible */
-.el-table__body-wrapper .el-table__cell {
-  min-width: auto !important;
 }
 </style>

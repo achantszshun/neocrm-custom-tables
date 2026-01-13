@@ -30,7 +30,7 @@
     <div :class="['module-content', { collapsed: isCollapsed }]">
       <div class="table-container">
         <el-table 
-          :data="EventData" 
+          :data="paginatedData" 
           :loading="loading"
           class="custom-table"
           style="width: 100%"
@@ -69,15 +69,25 @@
          </el-table-column>
 
         </el-table>
+          <div class="pagination-container">
+          <el-pagination
+            v-model:current-page="pageNum"
+            :page-size="5"
+            layout="total, prev, pager, next"
+            :total="totalItems"
+            @current-change="handleCurrentChange"
+          />
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { Refresh } from '@element-plus/icons-vue'
 import lapp from './../../components/NeoLappSdk.js'
+import fetchCustomerId from '../../components/scraper.js'
 
 const EventData = ref([])
 const loading = ref(false)
@@ -87,35 +97,80 @@ const toggleCollapse = () => {
   isCollapsed.value = !isCollapsed.value;
 };
 
+
+function getQueryParam(param) {
+  const params = new URLSearchParams(window.location.search);
+  return params.get(param);
+}
+const recordId = getQueryParam('recordId')
+
 const initializeData = async () => {
     try {
       loading.value = true
+      const now = Date.now();
+      const currentDate = new Date(now);
+      const threeMonthsAgoDate = new Date(currentDate);
+      threeMonthsAgoDate.setMonth(currentDate.getMonth() - 3);
+      const threeMonthsAgo = threeMonthsAgoDate.getTime();
         const response = await lapp.connection.invoke({
-          url: '/rest/data/v2.0/scripts/api/cdp/user/event',
+          url: '/rest/data/v2.0/scripts/api/cdp/user/query',
+          method: 'post',
+          maxBodyLength: Infinity,
           data: {
-            'oneIdList': ['47']
+            "query": "behaviorTrace",
+            "data": {
+
+              "identity": {
+                // sample: "identityValue": "CRC00000012161",
+                "identityValue": await fetchCustomerId(recordId),
+                "identityType": 55
+              },
+              "eventList": [
+              // {'code': '$sms_send'},
+              // {'code': '$email_send'},
+              ],
+              "time": {
+                "from": threeMonthsAgo,
+                "to": now,
+              },
+              "pageSize": 100,
+              "cursorId": ""
+            }
           },
         })
         console.log('API Response:', response)
-        
-        if (response?.data?.data?.eventList) {
-          EventData.value = response.data.data.eventList.map(event => ({
-            eventId: event.eventId || 'N/A',
-            name: event.name || 'N/A',
-            time: event.time || 'N/A'
+        EventData.value = response.data.data.data.eventList
+        .filter(event => event.code === '$sms_send' || event.code === '$email_send')
+        .map(event => ({
+            eventId: event.projectId, 
+            name: event.name,
+            time: event.time,
           }))
-          
-          console.log('Processed Events:', EventData.value)
+          totalItems.value = EventData.value.length
+          pageNum.value = 1
         }
-    }
     catch (error) {
         console.error('Failed to initialize event API: ', error)
-        EventData.value = []
     }
     finally {
         loading.value = false
     }
 }
+
+//pagination 
+const pageNum = ref(1)
+const pageSize = 5
+const totalItems = ref(0)
+
+const handleCurrentChange = (newPage) => {
+  pageNum.value = newPage
+}
+
+const paginatedData = computed(() => {
+  const start = (pageNum.value - 1) * pageSize
+  const end = start + pageSize
+  return EventData.value.slice(start, end)
+})
 
 onMounted(() => {
   initializeData()
@@ -175,7 +230,14 @@ onMounted(() => {
   align-items: center;
   gap: 12px;
 }
-
+.pagination-container {
+  margin-top: 16px;
+  padding: 12px;
+  background: white;
+  border-top: 1px solid #e8eaec;
+  display: flex;
+  justify-content: flex-end;
+}
 .refresh-button {
   background: #f97316;
   color: white;
@@ -186,11 +248,11 @@ onMounted(() => {
 }
 
 .refresh-button:hover {
-  background: #ea580c;
+  background: #b64c00;
 }
 
 .refresh-button:active {
-  background: #c2410c;
+  background: #fa9145;
 }
 
 .section-subtitle {
@@ -235,30 +297,13 @@ onMounted(() => {
 .table-container {
   width: 100%;
   padding: 0;
-  min-width: 1050px;
+  min-width: 1200px;
 }
 
-.event-id {
-  font-family: 'Fira Code', 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
-  font-size: 12px;
-  color: #374151;
-  font-weight: 500;
-}
-
-.event-name {
-  font-size: 13px;
-  color: #1f2937;
-  font-weight: 600;
-}
-
-.event-time {
-  font-size: 13px;
-  color: #374151;
-  font-weight: 500;
-}
 </style>
 
 <style>
+/* SIMPLE GLOBAL STYLES LIKE YOUR COWORKER'S */
 .module-content .el-table {
   font-family: "Segoe UI", sans-serif;
   font-size: 13px;
@@ -266,47 +311,10 @@ onMounted(() => {
 
 .module-content .el-table .cell {
   line-height: 20px;
-  padding: 8px 12px !important;
 }
 
 .module-content .cust-table-header,
 .module-content .cust-table-header th.el-table__cell {
   background-color: #f8f9fa;
-}
-
-.module-content .el-table__header-wrapper th.el-table__cell {
-  background-color: #f8f9fa !important;
-  color: #495057 !important;
-  font-weight: 600;
-  border-bottom: 1px solid #e9ecef;
-  padding: 8px 12px !important;
-}
-
-.module-content .el-table__body-wrapper td.el-table__cell {
-  border-bottom: 1px solid #e9ecef;
-  padding: 8px 12px !important;
-  vertical-align: middle;
-}
-
-.module-content .el-table__body tr:hover > td.el-table__cell {
-  background-color: #f8f9fa;
-}
-
-.module-content .el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
-  background-color: #fcfcfc;
-}
-
-.module-content .el-table {
-  border-radius: 0;
-  overflow: hidden;
-}
-
-.module-content .el-table--border {
-  border: none;
-}
-
-.module-content .el-table--border th.el-table__cell,
-.module-content .el-table--border td.el-table__cell {
-  border-right: none;
 }
 </style>

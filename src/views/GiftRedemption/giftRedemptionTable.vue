@@ -28,154 +28,151 @@
     </div>
     
     <div :class="['module-content', { collapsed: isCollapsed }]">
-      <div class="table-container">
-        <el-table 
-          :data="GiftData" 
-          :loading="loading"
-          class="custom-table"
-          style="width: 100%"
-          stripe
-          size="small"
-        >  
-          <!-- Gift Arrangement ID Column -->
-          <el-table-column 
-            prop="giftArrangementId" 
-            label="Gift Arrangement ID" 
-            width="160"
-          >
-            <template #default="scope">
-              <span class="arrangement-id">
-                {{ scope.row.giftArrangementId }}
-              </span>
-            </template>
-          </el-table-column>
+      <div class="table-scroll-wrapper">
+        <div class="table-container">
+          <el-table 
+            :data="paginatedData" 
+            :loading="loading"
+            class="custom-table"
+            stripe
+            size="small"
+          >  
+            <!-- Gift Arrangement ID Column -->
+            <el-table-column 
+              prop="giftArrangementId" 
+              label="Gift Arrangement ID" 
+              min-width="160"
+            >
+              <template #default="scope">
+                <span class="arrangement-id">
+                  {{ scope.row.giftArrangementId }}
+                </span>
+              </template>
+            </el-table-column>
 
-          <!-- Gift Arrangement Name Column -->
-          <el-table-column 
-            prop="giftArrangementName" 
-            label="Gift Arrangement Name" 
-            min-width="180"
-          >
-            <template #default="scope">
-              <span class="arrangement-name">
-                {{ scope.row.giftArrangementName }}
-              </span>
-            </template>
-          </el-table-column>
+            <!-- Gift Arrangement Name Column -->
+            <el-table-column 
+              prop="giftArrangementName" 
+              label="Gift Arrangement Name" 
+              min-width="180"
+            >
+              <template #default="scope">
+                <span class="arrangement-name">
+                  {{ scope.row.giftArrangementName }}
+                </span>
+              </template>
+            </el-table-column>
 
-          <!-- Gift Type Column -->
-          <el-table-column 
-            prop="giftType" 
-            label="Gift Type" 
-            min-width="150"
-          >
-            <template #default="scope">
-              <span :class="getGiftTypeClass(scope.row.giftType)">
-                {{ scope.row.giftType }}
-              </span>
-            </template>
-          </el-table-column>
+            <!-- Gift Type Column -->
+            <el-table-column 
+              prop="giftType" 
+              label="Gift Type" 
+              min-width="150"
+            >
+              <template #default="scope">
+                <span :class="getGiftTypeClass(scope.row.giftType)">
+                  {{ scope.row.giftType }}
+                </span>
+              </template>
+            </el-table-column>
 
-          <!-- Redemption ID Column -->
-          <el-table-column 
-            prop="redemptionId" 
-            label="Redemption ID" 
-            min-width="150"
-          >
-            <template #default="scope">
-              <span class="redemption-id">
-                {{ scope.row.redemptionId }}
-              </span>
-            </template>
-          </el-table-column>
+            <!-- Redemption ID Column -->
+            <el-table-column 
+              prop="redemptionId" 
+              label="Redemption ID" 
+              min-width="150"
+            >
+              <template #default="scope">
+                <span class="redemption-id">
+                  {{ scope.row.redemptionId }}
+                </span>
+              </template>
+            </el-table-column>
 
-          <!-- Redemption Date Column -->
-          <el-table-column 
-            prop="redemptionDate" 
-            label="Redemption Date" 
-            min-width="140"
-            sortable
-            :sort-method="sortByDate"
-          >
-            <template #default="scope">
-              <div class="date-time">
-                {{ formatDate(scope.row.redemptionDate) }}
-              </div>
-            </template>
-          </el-table-column>
+            <!-- Redemption Date Column -->
+            <el-table-column 
+              prop="redemptionDate" 
+              label="Redemption Date" 
+              min-width="170"
+              sortable
+              :sort-method="sortByDate"
+            >
+              <template #default="scope">
+                <div class="date-time">
+                  {{ formatDate(scope.row.redemptionDate) }}
+                </div>
+              </template>
+            </el-table-column>
 
-          <!-- Redemption Status Column -->
-          <el-table-column 
-            prop="redemptionStatus" 
-            label="Status" 
-            min-width="120"
-          >
-            <template #default="scope">
-              <span :class="`status-badge status-${scope.row.redemptionStatus.toLowerCase()}`">
-                {{ scope.row.redemptionStatus }}
-              </span>
-            </template>
-          </el-table-column>
+            <!-- Redemption Status Column -->
+            <el-table-column 
+              prop="redemptionStatus" 
+              label="Status" 
+              min-width="120"
+            >
+              <template #default="scope">
+                <span :class="`status-badge status-${scope.row.redemptionStatus.toLowerCase()}`">
+                  {{ scope.row.redemptionStatus }}
+                </span>
+              </template>
+            </el-table-column>
 
-          <!-- Redemption Valid From Column -->
-          <el-table-column 
-            prop="redemptionValidFrom" 
-            label="Valid From" 
-            min-width="120"
-          >
-            <template #default="scope">
-              <div class="date-time">
-                {{ formatDate(scope.row.redemptionValidFrom) }}
-              </div>
-            </template>
-          </el-table-column>
+            <!-- Redemption Valid From Column -->
+            <el-table-column 
+              prop="redemptionValidFrom" 
+              label="Valid From" 
+              min-width="120"
+            >
+              <template #default="scope">
+                <div class="date-time">
+                  {{ formatDate(scope.row.redemptionValidFrom) }}
+                </div>
+              </template>
+            </el-table-column>
 
-          <!-- Redemption Valid To Column -->
-          <el-table-column 
-            prop="redemptionValidTo" 
-            label="Valid To" 
-            min-width="120"
-          >
-            <template #default="scope">
-              <div class="date-time">
-                {{ formatDate(scope.row.redemptionValidTo) }}
-              </div>
-            </template>
-          </el-table-column>
+            <!-- Redemption Valid To Column -->
+            <el-table-column 
+              prop="redemptionValidTo" 
+              label="Valid To" 
+              min-width="120"
+            >
+              <template #default="scope">
+                <div class="date-time">
+                  {{ formatDate(scope.row.redemptionValidTo) }}
+                </div>
+              </template>
+            </el-table-column>
 
-          <!-- Reference Number Column -->
-          <el-table-column 
-            prop="referenceNumber" 
-            label="Reference No." 
-            min-width="130"
-          >
-            <template #default="scope">
-              <span class="reference-number">
-                {{ scope.row.referenceNumber }}
-              </span>
-            </template>
-          </el-table-column>
-
-          <!-- Gift Category Column -->
-          <el-table-column 
-            prop="giftCategory" 
-            label="Category" 
-            min-width="150"
-          >
-            <template #default="scope">
-              <span :class="`category-badge category-${scope.row.giftCategory.toLowerCase().replace(/[&\s]+/g, '-')}`">
-                {{ scope.row.giftCategory }}
-              </span>
-            </template>
-          </el-table-column>
-        </el-table>
+            <!-- Reference Number Column -->
+            <el-table-column 
+              prop="referenceNumber" 
+              label="Reference No." 
+              min-width="130"
+            >
+              <template #default="scope">
+                <span class="reference-number">
+                  {{ scope.row.referenceNumber }}
+                </span>
+              </template>
+            </el-table-column>
+          </el-table>
+           <div class="pagination-container">
+          <el-pagination
+            v-model:current-page="pageNum"
+            :page-size="5"
+            layout="total, prev, pager, next"
+            :total="totalItems"
+            @current-change="handleCurrentChange"
+          />
+        </div>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { Refresh } from '@element-plus/icons-vue'
 import lapp from '../../components/NeoLappSdk.js'
 import fetchCustomerId from '../../components/scraper.js'
@@ -229,31 +226,6 @@ const sortByDate = (a, b) => {
   return new Date(a.redemptionDate) - new Date(b.redemptionDate)
 }
 
-// Load mock data directly
-// const loadMockData = () => {
-//   loading.value = true
-  
-//   // Simulate API delay
-//   setTimeout(() => {
-//     if (giftRedemptionData?.data?.giftRedemptions) {
-//       GiftData.value = giftRedemptionData.data.giftRedemptions.map(item => ({
-//         giftArrangementId: item.giftArrangementId || 'N/A',
-//         giftArrangementName: item.giftArrangementName || 'N/A',
-//         giftType: item.giftType || 'N/A',
-//         redemptionId: item.redemptionId || 'N/A',
-//         redemptionDate: item.redemptionDate,
-//         redemptionStatus: item.redemptionStatus || 'N/A',
-//         redemptionValidFrom: item.redemptionValidFrom,
-//         redemptionValidTo: item.redemptionValidTo,
-//         referenceNumber: item.referenceNumber || 0,
-//         giftCategory: item.giftCategory || 'N/A'
-//       }))
-//     }
-    
-//     console.log('Loaded gift redemption data:', GiftData.value.length, 'records')
-//     loading.value = false
-//   }, 500)
-// }
 function getQueryParam(param) {
   const params = new URLSearchParams(window.location.search)
   return params.get(param)
@@ -272,16 +244,16 @@ const initializeData = async () => {
     const response = await lapp.connection.invoke({
       url: '/rest/data/v2.0/scripts/api/lp/gift/history',
       data: {
-        // "customerId": customerId,
-        "customerId": "CRC000000000007",
+        // sample: "customerId": "CRC000000000032",
+        "customerId": customerId,
         "pageNo": 1,
-        "pageSize": 5
+        "pageSize": 1000
       }
     })
     console.log('Gift Redemption API Success: ', response)
     const giftRedemptionArray = response.data.data.object.data
     GiftData.value = giftRedemptionArray.map(data => ({
-      giftArrangementId: data.giftArrangementId, 
+      giftArrangementId: data.giftArragementId, 
       giftArrangementName: data.giftArrangementName, 
       giftType: data.giftType, 
       redemptionId: data.redemptionId,
@@ -292,6 +264,8 @@ const initializeData = async () => {
       referenceNumber: data.referenceNumber
 
     }))
+    totalItems.value = GiftData.value.length
+    pageNum.value = 1
   }
   catch (error) {
     console.error('LP Gift Redemption Failed:', error)
@@ -301,6 +275,20 @@ const initializeData = async () => {
   }
 }
 
+//Pagination 
+const pageNum = ref(1)
+const pageSize = 5 // Fixed page size
+const totalItems = ref(0)
+
+const paginatedData = computed(() => {
+  const start = (pageNum.value - 1) * pageSize
+  const end = start + pageSize
+  return GiftData.value.slice(start, end)
+})
+const handleCurrentChange = (newPage) => {
+    pageNum.value = newPage
+}
+
 // Load data on mount
 onMounted(() => {
   initializeData()
@@ -308,6 +296,14 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.pagination-container {
+  margin-top: 16px;
+  padding: 12px;
+  background: white;
+  border-top: 1px solid #e8eaec;
+  display: flex;
+  justify-content: flex-end;
+}
 .module-container {
   background: white;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -371,11 +367,11 @@ onMounted(() => {
 }
 
 .refresh-button:hover {
-  background: #d97706;
+  background: #ffa200;
 }
 
 .refresh-button:active {
-  background: #b45309;
+  background: #f7c266;
 }
 
 .section-subtitle {
@@ -420,130 +416,9 @@ onMounted(() => {
 .table-container {
   width: 100%;
   padding: 0;
-  min-width: 1400px;
+  min-width: 1200px;
 }
 
-/* ID styling */
-.arrangement-id,
-.redemption-id {
-  font-family: 'Fira Code', 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
-  font-size: 12px;
-  color: #374151;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-
-/* Name styling */
-.arrangement-name {
-  font-weight: 600;
-  color: #1f2937;
-  font-size: 13px;
-}
-
-/* Gift Type Badge */
-.gift-type-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px 8px;
-  border-radius: 0; /* Remove border-radius for rectangular look */
-  font-size: 11px;
-  font-weight: 500;
-  text-transform: uppercase;
-  height: 20px;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-.gift-type-physical-gift {
-  background: #3b82f6; /* Simpler solid color */
-  color: white;
-}
-
-.gift-type-saddle-pal-gear {
-  background: #10b981; /* Simpler solid color */
-  color: white;
-}
-
-/* Status Badge */
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px 8px;
-  border-radius: 0; /* Remove border-radius for rectangular look */
-  font-size: 11px;
-  font-weight: 500;
-  text-transform: uppercase;
-  height: 20px;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-.status-redeemed {
-  background: #10b981;
-  color: white;
-}
-
-.status-pending {
-  background: #f59e0b;
-  color: white;
-}
-
-.status-expired {
-  background: #6b7280;
-  color: white;
-}
-
-.status-cancelled {
-  background: #ef4444;
-  color: white;
-}
-
-.status-active {
-  background: #8b5cf6;
-  color: white;
-}
-
-/* Category Badge */
-.category-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px 8px;
-  border-radius: 0; /* Remove border-radius for rectangular look */
-  font-size: 11px;
-  font-weight: 500;
-  text-transform: uppercase;
-  height: 20px;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-.category-travel-lifestyle {
-  background: #8b5cf6;
-  color: white;
-}
-
-.category-accessories {
-  background: #f97316;
-  color: white;
-}
-
-/* Date/Time styling */
-.date-time {
-  font-size: 12px;
-  color: #374151;
-  font-weight: 500;
-}
-
-/* Reference Number */
-.reference-number {
-  font-family: 'Fira Code', 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
-  font-size: 12px;
-  color: #374151;
-  font-weight: 600;
-}
 </style>
 
 <style>
@@ -555,53 +430,10 @@ onMounted(() => {
 
 .module-content .el-table .cell {
   line-height: 20px;
-  padding: 8px 12px !important;
 }
 
 .module-content .cust-table-header,
 .module-content .cust-table-header th.el-table__cell {
   background-color: #f8f9fa;
-}
-
-/* Table header styling */
-.module-content .el-table__header-wrapper th.el-table__cell {
-  background-color: #f8f9fa !important;
-  color: #495057 !important;
-  font-weight: 600;
-  border-bottom: 1px solid #e9ecef;
-  padding: 8px 12px !important;
-}
-
-/* Table body styling */
-.module-content .el-table__body-wrapper td.el-table__cell {
-  border-bottom: 1px solid #e9ecef;
-  padding: 8px 12px !important;
-  vertical-align: middle;
-}
-
-/* Hover effect */
-.module-content .el-table__body tr:hover > td.el-table__cell {
-  background-color: #f8f9fa;
-}
-
-/* Striped rows */
-.module-content .el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
-  background-color: #fcfcfc;
-}
-
-/* Border radius for table */
-.module-content .el-table {
-  border-radius: 0;
-  overflow: hidden;
-}
-
-/* Remove outer borders */
-.module-content .el-table--border {
-  border: none;
-}
-
-.module-content .el-table--border th.el-table__cell,
-.module-content .el-table--border td.el-table__cell {
-  border-right: none;
 }
 </style>
